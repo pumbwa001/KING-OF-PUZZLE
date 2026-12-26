@@ -1,3 +1,34 @@
+// ===== AdMob =====
+const AdMobPlugin = window.Capacitor?.Plugins?.AdMob;
+const REWARD_ID = 'ca-app-pub-1504622241290830/3013200080';
+const INTERSTITIAL_ID = 'ca-app-pub-1504622241290830/2319386318';
+let levelCount = 0;
+
+async function initAds() {
+  if (!AdMobPlugin) return;
+  try { await AdMobPlugin.initialize({ initializeForTesting: true }); } catch(e) {}
+}
+initAds();
+
+async function showRewardedClue() {
+  if (!AdMobPlugin) { giveClue(); return; }
+  try {
+    await AdMobPlugin.prepareRewardVideoAd({ adId: REWARD_ID, isTesting: true });
+    await AdMobPlugin.showRewardVideoAd();
+    giveClue();
+  } catch(e) { giveClue(); }
+}
+
+async function showLevelAd() {
+  levelCount++;
+  if (!AdMobPlugin || levelCount % 2 !== 0) return;
+  try {
+    await AdMobPlugin.prepareInterstitial({ adId: INTERSTITIAL_ID, isTesting: true });
+    await AdMobPlugin.showInterstitial();
+  } catch(e) {}
+}
+// ===== End AdMob =====
+
 const STORAGE_KEY = "jigsaw-picture-progress";
 const LEGACY_STORAGE_KEY = "jigsaw-picture-level-one";
 const UNLOCKED_LEVEL_KEY = "jigsaw-picture-unlocked-through";
@@ -574,7 +605,8 @@ document.querySelector("#home-button").addEventListener("click", showHome);
 document.querySelector("#win-home-button").addEventListener("click", showHome);
 document.querySelector("#restart-button").addEventListener("click", () => startNewGame(savedGame.count));
 document.querySelector("#play-again-button").addEventListener("click", () => startNewGame(savedGame.count));
-document.querySelector("#next-level-button").addEventListener("click", () => {
+document.querySelector("#next-level-button").addEventListener("click", async() => {
+  await showLevelAd();
   const currentLevelIndex = LEVELS.findIndex((level) => level.count === savedGame.count);
   const nextLevel = LEVELS[currentLevelIndex + 1];
   selectedPictureId = savedGame.pictureId;
@@ -582,7 +614,7 @@ document.querySelector("#next-level-button").addEventListener("click", () => {
     startNewGame(nextLevel.count);
   }
 });
-document.querySelector("#clue-button").addEventListener("click", giveClue);
+document.querySelector("#clue-button").addEventListener("click", showRewardedClue);
 pianoButton.addEventListener("click", togglePiano);
 
 puzzleBoard.addEventListener("click", (event) => {
