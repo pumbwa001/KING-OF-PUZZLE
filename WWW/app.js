@@ -11,12 +11,12 @@ async function initAds() {
 initAds();
 
 async function showRewardedClue() {
-  if (!AdMobPlugin) { giveClue(); return; }
+  if (!AdMobPlugin) { alert("Plugin missing"); giveClue(); return; }
   try {
     await AdMobPlugin.prepareRewardVideoAd({ adId: REWARD_ID, isTesting: true });
     await AdMobPlugin.showRewardVideoAd();
     giveClue();
-  } catch(e) { giveClue(); }
+  } catch(e) { alert("Ad error: " + e.message); giveClue(); }
 }
 
 async function showLevelAd() {
