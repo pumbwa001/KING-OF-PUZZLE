@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KING OF PUZZLE</string>
+    <string name="title_activity_main">KING OF PUZZLE</string>
+    <string name="package_name">com.pumbwa.kingofpuzzle</string>
+    <string name="custom_url_scheme">com.pumbwa.kingofpuzzle</string>
+</resources>
